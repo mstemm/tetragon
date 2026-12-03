@@ -350,3 +350,20 @@ func TestGetCgroupIdFromPath(t *testing.T) {
 	// Log data useful to inspect different hierarchies
 	t.Logf("\ncgroup.Path=%s cgroup.ID=%d\n", path, id)
 }
+
+func TestResolveCgroupNSRelPath(t *testing.T) {
+	nsRoot := "/kubepods.slice/kubepods-besteffort.slice/kubepods-besteffort-podX.slice/cri-containerd-Y.scope"
+	tests := []struct {
+		rel, want string
+		dotDots   int
+	}{
+		{"/", nsRoot, 0},
+		{"/../../../kubepods-burstable.slice/podZ.slice/cri-containerd-W.scope",
+			"/kubepods.slice/kubepods-burstable.slice/podZ.slice/cri-containerd-W.scope", 3},
+		{"/../../../../init.scope", "/init.scope", 4},
+	}
+	for _, tc := range tests {
+		assert.Equal(t, tc.dotDots, leadingDotDots(tc.rel), tc.rel)
+		assert.Equal(t, tc.want, filepath.Join(nsRoot, tc.rel), tc.rel)
+	}
+}
