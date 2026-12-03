@@ -28,6 +28,9 @@ func GetDefaultPrograms() []*program.Program {
 		ExecveBprmCommit,
 		ExecveMapUpdate,
 	}
+	if !config.EnableRhel7Progs() {
+		progs = append(progs, ProcfsWalk)
+	}
 	return progs
 }
 
@@ -52,6 +55,9 @@ func GetDefaultMaps() []*program.Map {
 
 	if option.Config.ParentsMapEnabled {
 		maps = append(maps, ParentBinariesMap)
+	}
+	if !config.EnableRhel7Progs() {
+		maps = append(maps, ProcfsWalkPidCgroupIDMap)
 	}
 	if config.EnableV511Progs() {
 		maps = append(maps, RodataConfigMap)

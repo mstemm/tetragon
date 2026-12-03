@@ -37,6 +37,9 @@ type TetragonConfValue struct {
 	TgCgrpId          uint64   `align:"tg_cgrpid"`            // Tetragon cgroup ID
 	CgrpFsMagic       uint64   `align:"cgrp_fs_magic"`        // Cgroupv1 or cgroupv2
 	Pad               [8]uint8 `align:"pad"`
+
+	ProcfsWalkDisabled uint32 `align:"procfs_walk_disabled"` // If set, stop populating procfs_walk_pid_cgroupid
+	Pad2               uint32 `align:"pad2"`
 }
 
 var (
@@ -165,6 +168,17 @@ func ReadTgRuntimeConf(mapDir string) (*TetragonConfValue, error) {
 	}
 
 	return &v, nil
+}
+
+// DisableProcfsWalk tells the BPF procfs walk program to stop populating the
+// procfs_walk_pid_cgroupid map.
+func DisableProcfsWalk(mapDir string) error {
+	v, err := ReadTgRuntimeConf(mapDir)
+	if err != nil {
+		return err
+	}
+	v.ProcfsWalkDisabled = 1
+	return UpdateConfMap(mapDir, v)
 }
 
 // UpdateConfMap updates the configuration map with the provided value
