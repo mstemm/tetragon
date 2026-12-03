@@ -774,6 +774,45 @@ func cgroupIDFromProcfsWalkMap(pid uint32) (uint64, bool) {
 	return cgID, true
 }
 
+// ClearProcfsWalkMap removes all entries from the procfs_walk_pid_cgroupid BPF
+// map and releases the cached handle to it. It is a no-op if the map is not
+// pinned.
+func ClearProcfsWalkMap() error {
+	procfsWalkMapMu.Lock()
+	closeProcfsWalkMapLocked()
+	procfsWalkMapMu.Unlock()
+
+	m, err := ebpf.LoadPinnedMap(procfsWalkMapPath(), nil)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return nil
+		}
+		return err
+	}
+	defer m.Close()
+
+	// Collect keys first: deleting while iterating a hash map can skip entries.
+	var (
+		pid  uint32
+		cgID uint64
+		pids []uint32
+	)
+	iter := m.Iterate()
+	for iter.Next(&pid, &cgID) {
+		pids = append(pids, pid)
+	}
+	if err := iter.Err(); err != nil {
+		return err
+	}
+
+	for _, p := range pids {
+		if err := m.Delete(p); err != nil && !errors.Is(err, ebpf.ErrKeyNotExist) {
+			return err
+		}
+	}
+	return nil
+}
+
 // CgroupIDFromPID returns the cgroup id for a given pid.
 //
 // It first checks the procfs_walk_pid_cgroupid BPF map, and falls back to
