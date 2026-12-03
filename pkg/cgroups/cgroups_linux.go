@@ -729,55 +729,153 @@ func HostCgroupRoot() (string, error) {
 	return "", fmt.Errorf("failed to set cgroup root: %w", err)
 }
 
-// CgroupIDFromPID returns the cgroup id for a given pid.
-func CgroupIDFromPID(pid uint32) (uint64, error) {
+var (
+	cgroupNSRootMu       sync.Mutex
+	cgroupNSRootHostPath string
+)
+
+// readPidCgroupRelPath returns the cgroup path of pid for the tracked hierarchy, as found in
+// /proc/<pid>/cgroup. Note that the kernel renders this path relative to the cgroup namespace
+// of the reader (i.e., tetragon), so it may start with ".." components if tetragon runs in a
+// private cgroup namespace.
+func readPidCgroupRelPath(pid uint32) (string, error) {
 	cgroupFile := fmt.Sprintf("%s/%d/cgroup", option.Config.ProcFS, pid)
 	data, err := os.ReadFile(cgroupFile)
+	if err != nil {
+		return "", err
+	}
+
+	var prefix string
+	switch GetCgroupMode() {
+	case CGROUP_UNDEF:
+		return "", errors.New("cgroup mode undefined")
+	case CGROUP_UNIFIED:
+		prefix = cgroupv2Hierarchy
+	case CGROUP_LEGACY, CGROUP_HYBRID:
+		// TODO: test the cgroup v1 implementation
+		prefix = fmt.Sprintf("%d:%s:", GetCgrpHierarchyID(), GetCgrpControllerName())
+	}
+
+	for line := range strings.SplitSeq(string(data), "\n") {
+		if rel, ok := strings.CutPrefix(line, prefix); ok && rel != "" {
+			return rel, nil
+		}
+	}
+	return "", fmt.Errorf("failed to find proper cgroup in %s", cgroupFile)
+}
+
+// cgroupHierarchySubdir returns the subdirectory of a cgroupfs mount that holds the tracked
+// hierarchy ("" for cgroup v2, the controller name for cgroup v1).
+func cgroupHierarchySubdir() string {
+	if GetCgroupMode() == CGROUP_UNIFIED {
+		return ""
+	}
+	return GetCgrpControllerName()
+}
+
+// leadingDotDots counts the leading ".." components of a cgroup path.
+func leadingDotDots(p string) int {
+	n := 0
+	for c := range strings.SplitSeq(strings.TrimPrefix(p, "/"), "/") {
+		if c != ".." {
+			break
+		}
+		n++
+	}
+	return n
+}
+
+// findCgroupDirByID looks for a directory exactly depth levels below root whose cgroup id is
+// cgID, and returns its path relative to root (with a leading "/").
+func findCgroupDirByID(root string, cgID uint64, depth int) (string, error) {
+	level := []string{root}
+	for range depth {
+		var next []string
+		for _, dir := range level {
+			entries, err := os.ReadDir(dir)
+			if err != nil {
+				continue
+			}
+			for _, e := range entries {
+				if e.IsDir() {
+					next = append(next, filepath.Join(dir, e.Name()))
+				}
+			}
+		}
+		level = next
+	}
+	for _, dir := range level {
+		if id, err := GetCgroupIdFromPath(dir); err == nil && id == cgID {
+			rel, err := filepath.Rel(root, dir)
+			if err != nil {
+				return "", err
+			}
+			return filepath.Join("/", rel), nil
+		}
+	}
+	return "", fmt.Errorf("no cgroup with id %d found %d levels below %s", cgID, depth, root)
+}
+
+// getCgroupNSRootHostPath returns the path, relative to the host cgroup hierarchy root
+// (hostHierRoot), of the root of tetragon's cgroup namespace. If tetragon runs in the host
+// cgroup namespace, this is "/".
+//
+// When tetragon runs in a private cgroup namespace (e.g., an unprivileged container), paths in
+// /proc/<pid>/cgroup are relative to this namespace root, so we need it to map them to host
+// paths. We find it by:
+//   - computing its depth from the number of leading ".." in host init's cgroup path, and
+//   - looking for the host cgroup directory at that depth whose id matches the id of our own
+//     cgroupfs mount (which is rooted at the cgroup namespace root).
+func getCgroupNSRootHostPath(hostHierRoot string) (string, error) {
+	cgroupNSRootMu.Lock()
+	defer cgroupNSRootMu.Unlock()
+	if cgroupNSRootHostPath != "" {
+		return cgroupNSRootHostPath, nil
+	}
+
+	initRel, err := readPidCgroupRelPath(1)
+	if err != nil {
+		return "", fmt.Errorf("failed to read host init cgroup: %w", err)
+	}
+
+	depth := leadingDotDots(initRel)
+	if depth == 0 {
+		cgroupNSRootHostPath = "/"
+		return cgroupNSRootHostPath, nil
+	}
+
+	ownHierRoot := filepath.Join(GetCgroupFSPath(), cgroupHierarchySubdir())
+	nsRootID, err := GetCgroupIdFromPath(ownHierRoot)
+	if err != nil {
+		return "", fmt.Errorf("failed to get cgroup namespace root id: %w", err)
+	}
+
+	nsRoot, err := findCgroupDirByID(hostHierRoot, nsRootID, depth)
+	if err != nil {
+		return "", fmt.Errorf("failed to find cgroup namespace root on host: %w", err)
+	}
+
+	logger.GetLogger().Info("Detected private cgroup namespace", "cgroup.nsRoot", nsRoot)
+	cgroupNSRootHostPath = nsRoot
+	return cgroupNSRootHostPath, nil
+}
+
+// CgroupIDFromPID returns the cgroup id for a given pid.
+func CgroupIDFromPID(pid uint32) (uint64, error) {
+	rel, err := readPidCgroupRelPath(pid)
 	if err != nil {
 		return 0, err
 	}
 
-	pathPrefix := option.Config.ProcFS + "/1/root/sys/fs/cgroup"
+	hostHierRoot := filepath.Join(option.Config.ProcFS, "1", "root", "sys", "fs", "cgroup", cgroupHierarchySubdir())
 
-	// pathFunc returns (true, path) if it found the proper cgroup path, or (false, "") if it
-	// did not. There are two versions of this function, one for cgroup v1 and one for cgroup
-	// v2.
-	var pathFunc func(line string) (bool, string)
-
-	switch GetCgroupMode() {
-	case CGROUP_UNDEF:
-		return 0, errors.New("cgroup mode undefined")
-	case CGROUP_UNIFIED:
-		pathFunc = func(line string) (bool, string) {
-			v2Prefix := "0::"
-			if !strings.HasPrefix(line, v2Prefix) {
-				return false, ""
-			}
-			return true, fmt.Sprintf("%s/%s", pathPrefix, line[len(v2Prefix):])
-		}
-	case CGROUP_LEGACY, CGROUP_HYBRID:
-		pathFunc = func(line string) (bool, string) {
-			// TODO: test the cgroup v1 implementation
-			v1Prefix := fmt.Sprintf("%d:%s:", GetCgrpHierarchyID(), GetCgrpControllerName())
-			if !strings.HasPrefix(line, v1Prefix) {
-				return false, ""
-			}
-			return true, fmt.Sprintf("%s/%s/%s", pathPrefix, GetCgrpControllerName(), line[len(v1Prefix):])
-		}
+	nsRoot, err := getCgroupNSRootHostPath(hostHierRoot)
+	if err != nil {
+		return 0, err
 	}
 
-	lines := strings.Split(string(data), "\n")
-	var path string
-	for _, line := range lines {
-		var ok bool
-		if ok, path = pathFunc(line); ok {
-			break
-		}
-	}
-
-	if len(path) == 0 {
-		return 0, errors.New("failed to find proper cgroup")
-	}
+	// filepath.Join cleans the path, resolving ".." against the namespace root
+	path := filepath.Join(hostHierRoot, filepath.Join(nsRoot, rel))
 
 	cgID, err := GetCgroupIdFromPath(path)
 	if err != nil {
