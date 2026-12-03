@@ -9,10 +9,12 @@ import (
 	"bufio"
 	"bytes"
 	"encoding/binary"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -729,62 +731,143 @@ func HostCgroupRoot() (string, error) {
 	return "", fmt.Errorf("failed to set cgroup root: %w", err)
 }
 
-// CgroupIDFromPID returns the cgroup id for a given pid.
-func CgroupIDFromPID(pid uint32) (uint64, error) {
-	cgroupFile := fmt.Sprintf("%s/%d/cgroup", option.Config.ProcFS, pid)
+func processCgroupPath(pid uint32) (string, error) {
+	cgroupFile := filepath.Join(option.Config.ProcFS, strconv.FormatUint(uint64(pid), 10), "cgroup")
 	data, err := os.ReadFile(cgroupFile)
 	if err != nil {
-		return 0, err
+		return "", fmt.Errorf("read process cgroup: %w", err)
 	}
 
-	pathPrefix := option.Config.ProcFS + "/1/root/sys/fs/cgroup"
-
-	// pathFunc returns (true, path) if it found the proper cgroup path, or (false, "") if it
-	// did not. There are two versions of this function, one for cgroup v1 and one for cgroup
-	// v2.
-	var pathFunc func(line string) (bool, string)
-
-	switch GetCgroupMode() {
-	case CGROUP_UNDEF:
-		return 0, errors.New("cgroup mode undefined")
-	case CGROUP_UNIFIED:
-		pathFunc = func(line string) (bool, string) {
-			v2Prefix := "0::"
-			if !strings.HasPrefix(line, v2Prefix) {
-				return false, ""
-			}
-			return true, fmt.Sprintf("%s/%s", pathPrefix, line[len(v2Prefix):])
+	mode := GetCgroupMode()
+	var result string
+	for line := range strings.SplitSeq(string(data), "\n") {
+		fields := strings.SplitN(line, ":", 3)
+		if len(fields) != 3 {
+			continue
 		}
-	case CGROUP_LEGACY, CGROUP_HYBRID:
-		pathFunc = func(line string) (bool, string) {
-			// TODO: test the cgroup v1 implementation
-			v1Prefix := fmt.Sprintf("%d:%s:", GetCgrpHierarchyID(), GetCgrpControllerName())
-			if !strings.HasPrefix(line, v1Prefix) {
-				return false, ""
+		var match bool
+		switch mode {
+		case CGROUP_UNIFIED:
+			match = fields[0] == "0" && fields[1] == ""
+		case CGROUP_LEGACY, CGROUP_HYBRID:
+			match = fields[0] == strconv.FormatUint(uint64(GetCgrpHierarchyID()), 10) && GetCgrpControllerName() != ""
+			match = match && slices.Contains(strings.Split(fields[1], ","), GetCgrpControllerName())
+		}
+		if match {
+			if result != "" || !strings.HasPrefix(fields[2], "/") {
+				return "", errors.New("invalid or ambiguous process cgroup")
 			}
-			return true, fmt.Sprintf("%s/%s/%s", pathPrefix, GetCgrpControllerName(), line[len(v1Prefix):])
+			result = fields[2]
 		}
 	}
+	if result == "" {
+		return "", errors.New("failed to find proper cgroup")
+	}
+	return result, nil
+}
 
-	lines := strings.Split(string(data), "\n")
+var errContainerIDMissing = errors.New("container ID missing from process cgroup")
+
+// containerCgroup extracts the full container ID and the path below its scope.
+func containerCgroup(path string) (string, string, string, error) {
+	parts := strings.Split(path, "/")
+	var id, scope string
+	var index int
+	for i, part := range parts {
+		name := strings.TrimSuffix(part, ".scope")
+		if j := strings.LastIndexByte(name, '-'); j >= 0 {
+			name = name[j+1:]
+		}
+		if len(name) != 64 {
+			continue
+		}
+		if _, err := hex.DecodeString(name); err != nil {
+			continue
+		}
+		if id != "" {
+			return "", "", "", errors.New("ambiguous container IDs in process cgroup")
+		}
+		id, scope, index = name, part, i
+	}
+	if id == "" {
+		return "", "", "", errContainerIDMissing
+	}
+	for _, part := range parts[index+1:] {
+		if part == "." || part == ".." {
+			return "", "", "", errors.New("invalid subgroup path")
+		}
+	}
+	return id, scope, filepath.Join(parts[index+1:]...), nil
+}
+
+var getCgroupIDFromPath = GetCgroupIdFromPath
+var resolveCgroupPath = resolveContainerCgroupPath
+
+func cgroupIDFromPID(pid uint32) (uint64, string, error) {
+	processPath, err := processCgroupPath(pid)
+	if err != nil {
+		return 0, "", err
+	}
+
+	useCRI := option.Config.EnableCRI && resolveCgroupPath != nil
+
+	containerID, scope, subgroup, err := containerCgroup(processPath)
+	if err != nil && (useCRI || !errors.Is(err, errContainerIDMissing)) {
+		return 0, "", err
+	}
+
+	root := filepath.Join(option.Config.ProcFS, "1", "root", "sys", "fs", "cgroup")
+	if GetCgroupMode() == CGROUP_LEGACY || GetCgroupMode() == CGROUP_HYBRID {
+		root = filepath.Join(root, GetCgrpControllerName())
+	}
+
 	var path string
-	for _, line := range lines {
-		var ok bool
-		if ok, path = pathFunc(line); ok {
-			break
+
+	if useCRI {
+		hostPath, err := resolveCgroupPath(containerID)
+		if err != nil {
+			return 0, "", fmt.Errorf("resolve container %s cgroup: %w", containerID, err)
 		}
+		if hostPath == "" || filepath.Clean(hostPath) != hostPath || filepath.Base(hostPath) != scope {
+			return 0, "", fmt.Errorf("container cgroup %q does not match process scope %q", hostPath, scope)
+		}
+		for _, part := range strings.Split(hostPath, "/") {
+			if part == ".." {
+				return 0, "", fmt.Errorf("invalid container cgroup path %q", hostPath)
+			}
+		}
+		path = filepath.Join(root, hostPath, subgroup)
+	} else {
+		for _, part := range strings.Split(processPath, "/") {
+			if part == ".." {
+				return 0, "", errors.New("namespace-relative cgroup path requires CRI")
+			}
+		}
+		path = filepath.Join(root, processPath)
 	}
-
-	if len(path) == 0 {
-		return 0, errors.New("failed to find proper cgroup")
+	id, err := getCgroupIDFromPath(path)
+	if err != nil {
+		return 0, "", err
 	}
+	return id, containerID, nil
+}
 
-	cgID, err := GetCgroupIdFromPath(path)
+// CgroupIDFromPID returns the cgroup id for a given pid.
+func CgroupIDFromPID(pid uint32) (uint64, error) {
+	id, _, err := cgroupIDFromPID(pid)
+	return id, err
+}
+
+// CgroupIDFromPIDForContainer also checks the previously observed container ID.
+func CgroupIDFromPIDForContainer(pid uint32, containerID string) (uint64, error) {
+	id, observedID, err := cgroupIDFromPID(pid)
 	if err != nil {
 		return 0, err
 	}
-
-	return cgID, nil
+	if !strings.HasPrefix(observedID, containerID) {
+		return 0, errors.New("process container changed during lookup")
+	}
+	return id, nil
 }
 
 // GetCgroupIDFromSubCgroup deals with some idiosyncrancies of container runtimes

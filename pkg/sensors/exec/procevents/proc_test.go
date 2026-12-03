@@ -177,6 +177,17 @@ func TestProcsFindContainerId(t *testing.T) {
 	assert.Equal(t, 0, i, "Expect ContainerId offset should be zero")
 }
 
+func TestProcsFindContainerIDKubernetesSubgroup(t *testing.T) {
+	id := "5694f82f44168cc048e014ae14d1b0c8ef673bec49f329dc169911ea638f63c2"
+	for _, path := range []string{
+		"0::/../../kubepods.slice/cri-containerd-" + id + ".scope/system.slice/example.service",
+		"0::/cri-containerd-" + id + ".scope/child",
+	} {
+		got, _ := procsFindDockerId(path)
+		require.Equal(t, id[:BpfContainerIdLength], got)
+	}
+}
+
 func TestLookupContainerIdPlainDocker(t *testing.T) {
 	// 1. Plain Docker with cgroup v2 (bare hex ID)
 	// Example: "0::/5aaf9eb7648eeb1459d86eaa0ace8bcfa93089642e5c3113a14250dae3238aaf"

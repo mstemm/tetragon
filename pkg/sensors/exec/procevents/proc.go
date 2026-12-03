@@ -117,7 +117,7 @@ func LookupContainerId(cgroup string, bpfSource bool, walkParent bool) (string, 
 	}
 
 	// Walk the parent subdirs until the first ancestor which is not included
-	for j := len(subDirs) - 2; j > 1; j-- {
+	for j := len(subDirs) - 2; j > 0; j-- {
 		container, i = ProcsContainerIdOffset(subDirs[j])
 		// Either container ID or the first transient scope unit
 		if len(container) == ContainerIdLength || (len(container) > ContainerIdLength && strings.HasSuffix(container, "scope")) {
@@ -139,11 +139,19 @@ func procsFindDockerId(cgroups string) (string, int) {
 	cgrpPaths := strings.SplitSeq(cgroups, "\n")
 	for s := range cgrpPaths {
 		if strings.Contains(s, "pods") || strings.Contains(s, "docker") ||
-			strings.Contains(s, "libpod") {
+			strings.Contains(s, "libpod") || strings.Contains(s, "cri-containerd-") ||
+			strings.Contains(s, "crio-") {
 			// Get the container ID and the offset
 			container, i := LookupContainerId(s, false, false)
 			if container != "" {
 				return container, i
+			}
+			// Kubernetes containers may place processes in subgroups below their scope.
+			if strings.Contains(s, "kubepods") || strings.Contains(s, "cri-containerd-") || strings.Contains(s, "crio-") {
+				container, i = LookupContainerId(s, false, true)
+				if container != "" {
+					return container, i
+				}
 			}
 		}
 		// In some environments, such as the GitHub Ubuntu CI runner, docker cgroups do not contain the docker keyword but do end with a hex ID in their last component. Fall back to a naive approach here to handle that case.

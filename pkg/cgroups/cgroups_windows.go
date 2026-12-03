@@ -60,6 +60,10 @@ func CgroupIDFromPID(_ uint32) (uint64, error) {
 	return 0, constants.ErrWindowsNotSupported
 }
 
+func CgroupIDFromPIDForContainer(_ uint32, _ string) (uint64, error) {
+	return 0, constants.ErrWindowsNotSupported
+}
+
 func GetCgroupIDFromSubCgroup(_ string) (uint64, error) {
 	return 0, constants.ErrWindowsNotSupported
 }

@@ -26,6 +26,19 @@ functionality on arm64, we recommend using kernel 5.10 or later.
 Note that Tetragon needs [BTF support]({{< ref "/docs/installation/faq#tetragon-failed-to-start-complaining-about-a-missing-btf-file">}})
 which might take some work on older kernels.
 
+### Why does Tetragon fail to find a cgroup ID for a PID?
+
+When Tetragon runs in a separate cgroup namespace, process cgroup paths can be
+relative to that namespace rather than the host. Enable the CRI client and
+provide access to the host CRI socket so Tetragon can resolve container cgroup
+paths. With Helm, configure `tetragon.cri.enabled` and
+`tetragon.cri.socketHostPath`; cgroup ID-based pod association also requires
+`tetragon.cgidmap.enabled`.
+
+Lookups can still fail if a process exits or moves cgroups during lookup, or
+if its container ID is unavailable or ambiguous. A process may also move
+cgroups after its cgroup path is read, so the resulting ID can be stale.
+
 ### What are the Linux kernel configuration options needed to run Tetragon?
 
 Tetragon requires specific kernel configuration options to function properly.

@@ -155,7 +155,7 @@ func pushExecveEvents(p procs, inInitTreeMap map[uint32]struct{}) {
 				logger.GetLogger().Warn("Procfs execve event pods/ identifier error", logfields.Error, err)
 			}
 			if m.Unix.Kube.Docker != "" {
-				if cgid, err := cgroups.CgroupIDFromPID(p.pid); err == nil {
+				if cgid, err := cgroups.CgroupIDFromPIDForContainer(p.pid, m.Unix.Kube.Docker); err == nil {
 					m.Unix.Msg.Kube.Cgrpid = cgid
 					m.Unix.Kube.Cgrpid = cgid
 				} else if option.Config.EnableCgIDmap {
