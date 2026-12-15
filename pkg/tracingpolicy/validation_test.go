@@ -518,3 +518,83 @@ spec:
 	_, err = FromYAML(policy(`[""]`))
 	require.Error(t, err)
 }
+
+func TestExceptionFormats(t *testing.T) {
+	hooks := []struct {
+		name, spec string
+		formats    func(*v1alpha1.TracingPolicySpec) []v1alpha1.ExceptionFormat
+	}{
+		{"kprobes", "call: sys_open", func(s *v1alpha1.TracingPolicySpec) []v1alpha1.ExceptionFormat { return s.KProbes[0].Exceptions }},
+		{"fentries", "call: sys_open", func(s *v1alpha1.TracingPolicySpec) []v1alpha1.ExceptionFormat { return s.Fentries[0].Exceptions }},
+		{"tracepoints", "subsystem: syscalls\n    event: sys_enter_open", func(s *v1alpha1.TracingPolicySpec) []v1alpha1.ExceptionFormat { return s.Tracepoints[0].Exceptions }},
+		{"uprobes", "path: /bin/test", func(s *v1alpha1.TracingPolicySpec) []v1alpha1.ExceptionFormat { return s.UProbes[0].Exceptions }},
+		{"usdts", "path: /bin/test\n    provider: test\n    name: probe", func(s *v1alpha1.TracingPolicySpec) []v1alpha1.ExceptionFormat { return s.Usdts[0].Exceptions }},
+		{"lsmhooks", "hook: file_open", func(s *v1alpha1.TracingPolicySpec) []v1alpha1.ExceptionFormat { return s.LsmHooks[0].Exceptions }},
+	}
+
+	for _, kind := range []string{"TracingPolicy", "TracingPolicyNamespaced"} {
+		for _, hook := range hooks {
+			t.Run(kind+"/"+hook.name, func(t *testing.T) {
+				namespace := ""
+				if kind == "TracingPolicyNamespaced" {
+					build.SkipIfK8sDisabled(t)
+					namespace = "  namespace: default\n"
+				}
+				policy, err := FromYAML(fmt.Sprintf(`
+apiVersion: cilium.io/v1alpha1
+kind: %s
+metadata:
+  name: exceptions-test
+%s
+spec:
+  %s:
+  - %s
+    exceptions:
+    - name: binary_filename
+      values: [binary, filename]
+    - name: all-fields
+      values: [arg0, arg12, cmdArg0, cmdArg23, parentBinary, k8sNamespace, k8sWorkloadName, k8sContainerName, k8sContainerImageName]
+`, kind, namespace, hook.name, hook.spec))
+				require.NoError(t, err)
+				formats := hook.formats(policy.TpSpec())
+				require.Equal(t, []v1alpha1.ExceptionFormat{
+					{Name: "binary_filename", Values: []string{"binary", "filename"}},
+					{Name: "all-fields", Values: []string{"arg0", "arg12", "cmdArg0", "cmdArg23", "parentBinary", "k8sNamespace", "k8sWorkloadName", "k8sContainerName", "k8sContainerImageName"}},
+				}, formats)
+
+				copied := policy.TpSpec().DeepCopy()
+				formats[0].Values[0] = "changed"
+				require.Equal(t, "binary", hook.formats(copied)[0].Values[0])
+			})
+		}
+	}
+}
+
+func TestExceptionFormatValidation(t *testing.T) {
+	for _, tc := range []struct {
+		name, format, field string
+	}{
+		{"missing-name", "values: [binary]", "name"},
+		{"empty-name", `name: ""; values: [binary]`, "name"},
+		{"missing-values", "name: example", "values"},
+		{"empty-values", "name: example; values: []", "values"},
+		{"unknown-field", "name: example; values: [unknown]", "values"},
+		{"invalid-arg", "name: example; values: [arg]", "values"},
+		{"invalid-cmd-arg", "name: example; values: [cmdArg-1]", "values"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := FromYAML(fmt.Sprintf(`
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicy
+metadata:
+  name: exceptions-test
+spec:
+  kprobes:
+  - call: sys_open
+    exceptions:
+    - { %s }
+`, strings.ReplaceAll(tc.format, ";", ",")))
+			require.ErrorContains(t, err, tc.field)
+		})
+	}
+}

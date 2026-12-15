@@ -383,6 +383,13 @@ merge patch.<br/>
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b><a href="#tracingpolicyspecfentriesindexexceptionsindex">exceptions</a></b></td>
+        <td>[]object</td>
+        <td>
+          Exception formats available for this hook. These do not filter events.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b><a href="#tracingpolicyspecfentriesindexignore">ignore</a></b></td>
         <td>object</td>
         <td>
@@ -704,6 +711,40 @@ This field is used only for char_buf and char_iovec types.<br/>
           Source of the data, if missing the default if function arguments<br/>
         </td>
         <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TracingPolicy.spec.fentries[index].exceptions[index]
+<sup><sup>[↩ Parent](#tracingpolicyspecfentriesindex)</sup></sup>
+
+
+ExceptionFormat describes fields that can be used together to define an
+exception for a hook. It is metadata and does not itself filter events.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>name</b></td>
+        <td>string</td>
+        <td>
+          Name identifies this exception format.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>values</b></td>
+        <td>[]string</td>
+        <td>
+          Values lists the fields comprising the exception, in order.<br/>
+        </td>
+        <td>true</td>
       </tr></tbody>
 </table>
 
@@ -2594,6 +2635,13 @@ merge patch.<br/>
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b><a href="#tracingpolicyspeckprobesindexexceptionsindex">exceptions</a></b></td>
+        <td>[]object</td>
+        <td>
+          Exception formats available for this hook. These do not filter events.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b><a href="#tracingpolicyspeckprobesindexignore">ignore</a></b></td>
         <td>object</td>
         <td>
@@ -2915,6 +2963,40 @@ This field is used only for char_buf and char_iovec types.<br/>
           Source of the data, if missing the default if function arguments<br/>
         </td>
         <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TracingPolicy.spec.kprobes[index].exceptions[index]
+<sup><sup>[↩ Parent](#tracingpolicyspeckprobesindex)</sup></sup>
+
+
+ExceptionFormat describes fields that can be used together to define an
+exception for a hook. It is metadata and does not itself filter events.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>name</b></td>
+        <td>string</td>
+        <td>
+          Name identifies this exception format.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>values</b></td>
+        <td>[]string</td>
+        <td>
+          Values lists the fields comprising the exception, in order.<br/>
+        </td>
+        <td>true</td>
       </tr></tbody>
 </table>
 
@@ -4771,6 +4853,13 @@ merge patch.<br/>
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b><a href="#tracingpolicyspeclsmhooksindexexceptionsindex">exceptions</a></b></td>
+        <td>[]object</td>
+        <td>
+          Exception formats available for this hook. These do not filter events.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>message</b></td>
         <td>string</td>
         <td>
@@ -4921,6 +5010,40 @@ This field is used only for char_buf and char_iovec types.<br/>
           Source of the data, if missing the default if function arguments<br/>
         </td>
         <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TracingPolicy.spec.lsmhooks[index].exceptions[index]
+<sup><sup>[↩ Parent](#tracingpolicyspeclsmhooksindex)</sup></sup>
+
+
+ExceptionFormat describes fields that can be used together to define an
+exception for a hook. It is metadata and does not itself filter events.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>name</b></td>
+        <td>string</td>
+        <td>
+          Name identifies this exception format.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>values</b></td>
+        <td>[]string</td>
+        <td>
+          Values lists the fields comprising the exception, in order.<br/>
+        </td>
+        <td>true</td>
       </tr></tbody>
 </table>
 
@@ -8431,6 +8554,13 @@ keeps a separate value for each thread. Defaults to System.<br/>
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b><a href="#tracingpolicyspectracepointsindexexceptionsindex">exceptions</a></b></td>
+        <td>[]object</td>
+        <td>
+          Exception formats available for this hook. These do not filter events.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>message</b></td>
         <td>string</td>
         <td>
@@ -8588,6 +8718,40 @@ This field is used only for char_buf and char_iovec types.<br/>
           Source of the data, if missing the default if function arguments<br/>
         </td>
         <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TracingPolicy.spec.tracepoints[index].exceptions[index]
+<sup><sup>[↩ Parent](#tracingpolicyspectracepointsindex)</sup></sup>
+
+
+ExceptionFormat describes fields that can be used together to define an
+exception for a hook. It is metadata and does not itself filter events.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>name</b></td>
+        <td>string</td>
+        <td>
+          Name identifies this exception format.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>values</b></td>
+        <td>[]string</td>
+        <td>
+          Values lists the fields comprising the exception, in order.<br/>
+        </td>
+        <td>true</td>
       </tr></tbody>
 </table>
 
@@ -10265,6 +10429,13 @@ if the hook was attached or not.<br/>
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b><a href="#tracingpolicyspecuprobesindexexceptionsindex">exceptions</a></b></td>
+        <td>[]object</td>
+        <td>
+          Exception formats available for this hook. These do not filter events.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b><a href="#tracingpolicyspecuprobesindexignore">ignore</a></b></td>
         <td>object</td>
         <td>
@@ -10587,6 +10758,40 @@ This field is used only for char_buf and char_iovec types.<br/>
           Source of the data, if missing the default if function arguments<br/>
         </td>
         <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TracingPolicy.spec.uprobes[index].exceptions[index]
+<sup><sup>[↩ Parent](#tracingpolicyspecuprobesindex)</sup></sup>
+
+
+ExceptionFormat describes fields that can be used together to define an
+exception for a hook. It is metadata and does not itself filter events.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>name</b></td>
+        <td>string</td>
+        <td>
+          Name identifies this exception format.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>values</b></td>
+        <td>[]string</td>
+        <td>
+          Values lists the fields comprising the exception, in order.<br/>
+        </td>
+        <td>true</td>
       </tr></tbody>
 </table>
 
@@ -12408,6 +12613,13 @@ merge patch.<br/>
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b><a href="#tracingpolicyspecusdtsindexexceptionsindex">exceptions</a></b></td>
+        <td>[]object</td>
+        <td>
+          Exception formats available for this hook. These do not filter events.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>message</b></td>
         <td>string</td>
         <td>
@@ -12558,6 +12770,40 @@ This field is used only for char_buf and char_iovec types.<br/>
           Source of the data, if missing the default if function arguments<br/>
         </td>
         <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TracingPolicy.spec.usdts[index].exceptions[index]
+<sup><sup>[↩ Parent](#tracingpolicyspecusdtsindex)</sup></sup>
+
+
+ExceptionFormat describes fields that can be used together to define an
+exception for a hook. It is metadata and does not itself filter events.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>name</b></td>
+        <td>string</td>
+        <td>
+          Name identifies this exception format.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>values</b></td>
+        <td>[]string</td>
+        <td>
+          Values lists the fields comprising the exception, in order.<br/>
+        </td>
+        <td>true</td>
       </tr></tbody>
 </table>
 
@@ -14517,6 +14763,13 @@ merge patch.<br/>
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b><a href="#tracingpolicynamespacedspecfentriesindexexceptionsindex">exceptions</a></b></td>
+        <td>[]object</td>
+        <td>
+          Exception formats available for this hook. These do not filter events.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b><a href="#tracingpolicynamespacedspecfentriesindexignore">ignore</a></b></td>
         <td>object</td>
         <td>
@@ -14838,6 +15091,40 @@ This field is used only for char_buf and char_iovec types.<br/>
           Source of the data, if missing the default if function arguments<br/>
         </td>
         <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TracingPolicyNamespaced.spec.fentries[index].exceptions[index]
+<sup><sup>[↩ Parent](#tracingpolicynamespacedspecfentriesindex)</sup></sup>
+
+
+ExceptionFormat describes fields that can be used together to define an
+exception for a hook. It is metadata and does not itself filter events.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>name</b></td>
+        <td>string</td>
+        <td>
+          Name identifies this exception format.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>values</b></td>
+        <td>[]string</td>
+        <td>
+          Values lists the fields comprising the exception, in order.<br/>
+        </td>
+        <td>true</td>
       </tr></tbody>
 </table>
 
@@ -16728,6 +17015,13 @@ merge patch.<br/>
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b><a href="#tracingpolicynamespacedspeckprobesindexexceptionsindex">exceptions</a></b></td>
+        <td>[]object</td>
+        <td>
+          Exception formats available for this hook. These do not filter events.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b><a href="#tracingpolicynamespacedspeckprobesindexignore">ignore</a></b></td>
         <td>object</td>
         <td>
@@ -17049,6 +17343,40 @@ This field is used only for char_buf and char_iovec types.<br/>
           Source of the data, if missing the default if function arguments<br/>
         </td>
         <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TracingPolicyNamespaced.spec.kprobes[index].exceptions[index]
+<sup><sup>[↩ Parent](#tracingpolicynamespacedspeckprobesindex)</sup></sup>
+
+
+ExceptionFormat describes fields that can be used together to define an
+exception for a hook. It is metadata and does not itself filter events.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>name</b></td>
+        <td>string</td>
+        <td>
+          Name identifies this exception format.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>values</b></td>
+        <td>[]string</td>
+        <td>
+          Values lists the fields comprising the exception, in order.<br/>
+        </td>
+        <td>true</td>
       </tr></tbody>
 </table>
 
@@ -18905,6 +19233,13 @@ merge patch.<br/>
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b><a href="#tracingpolicynamespacedspeclsmhooksindexexceptionsindex">exceptions</a></b></td>
+        <td>[]object</td>
+        <td>
+          Exception formats available for this hook. These do not filter events.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>message</b></td>
         <td>string</td>
         <td>
@@ -19055,6 +19390,40 @@ This field is used only for char_buf and char_iovec types.<br/>
           Source of the data, if missing the default if function arguments<br/>
         </td>
         <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TracingPolicyNamespaced.spec.lsmhooks[index].exceptions[index]
+<sup><sup>[↩ Parent](#tracingpolicynamespacedspeclsmhooksindex)</sup></sup>
+
+
+ExceptionFormat describes fields that can be used together to define an
+exception for a hook. It is metadata and does not itself filter events.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>name</b></td>
+        <td>string</td>
+        <td>
+          Name identifies this exception format.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>values</b></td>
+        <td>[]string</td>
+        <td>
+          Values lists the fields comprising the exception, in order.<br/>
+        </td>
+        <td>true</td>
       </tr></tbody>
 </table>
 
@@ -22565,6 +22934,13 @@ keeps a separate value for each thread. Defaults to System.<br/>
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b><a href="#tracingpolicynamespacedspectracepointsindexexceptionsindex">exceptions</a></b></td>
+        <td>[]object</td>
+        <td>
+          Exception formats available for this hook. These do not filter events.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>message</b></td>
         <td>string</td>
         <td>
@@ -22722,6 +23098,40 @@ This field is used only for char_buf and char_iovec types.<br/>
           Source of the data, if missing the default if function arguments<br/>
         </td>
         <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TracingPolicyNamespaced.spec.tracepoints[index].exceptions[index]
+<sup><sup>[↩ Parent](#tracingpolicynamespacedspectracepointsindex)</sup></sup>
+
+
+ExceptionFormat describes fields that can be used together to define an
+exception for a hook. It is metadata and does not itself filter events.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>name</b></td>
+        <td>string</td>
+        <td>
+          Name identifies this exception format.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>values</b></td>
+        <td>[]string</td>
+        <td>
+          Values lists the fields comprising the exception, in order.<br/>
+        </td>
+        <td>true</td>
       </tr></tbody>
 </table>
 
@@ -24399,6 +24809,13 @@ if the hook was attached or not.<br/>
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b><a href="#tracingpolicynamespacedspecuprobesindexexceptionsindex">exceptions</a></b></td>
+        <td>[]object</td>
+        <td>
+          Exception formats available for this hook. These do not filter events.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b><a href="#tracingpolicynamespacedspecuprobesindexignore">ignore</a></b></td>
         <td>object</td>
         <td>
@@ -24721,6 +25138,40 @@ This field is used only for char_buf and char_iovec types.<br/>
           Source of the data, if missing the default if function arguments<br/>
         </td>
         <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TracingPolicyNamespaced.spec.uprobes[index].exceptions[index]
+<sup><sup>[↩ Parent](#tracingpolicynamespacedspecuprobesindex)</sup></sup>
+
+
+ExceptionFormat describes fields that can be used together to define an
+exception for a hook. It is metadata and does not itself filter events.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>name</b></td>
+        <td>string</td>
+        <td>
+          Name identifies this exception format.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>values</b></td>
+        <td>[]string</td>
+        <td>
+          Values lists the fields comprising the exception, in order.<br/>
+        </td>
+        <td>true</td>
       </tr></tbody>
 </table>
 
@@ -26542,6 +26993,13 @@ merge patch.<br/>
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b><a href="#tracingpolicynamespacedspecusdtsindexexceptionsindex">exceptions</a></b></td>
+        <td>[]object</td>
+        <td>
+          Exception formats available for this hook. These do not filter events.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b>message</b></td>
         <td>string</td>
         <td>
@@ -26692,6 +27150,40 @@ This field is used only for char_buf and char_iovec types.<br/>
           Source of the data, if missing the default if function arguments<br/>
         </td>
         <td>false</td>
+      </tr></tbody>
+</table>
+
+
+### TracingPolicyNamespaced.spec.usdts[index].exceptions[index]
+<sup><sup>[↩ Parent](#tracingpolicynamespacedspecusdtsindex)</sup></sup>
+
+
+ExceptionFormat describes fields that can be used together to define an
+exception for a hook. It is metadata and does not itself filter events.
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Required</th>
+        </tr>
+    </thead>
+    <tbody><tr>
+        <td><b>name</b></td>
+        <td>string</td>
+        <td>
+          Name identifies this exception format.<br/>
+        </td>
+        <td>true</td>
+      </tr><tr>
+        <td><b>values</b></td>
+        <td>[]string</td>
+        <td>
+          Values lists the fields comprising the exception, in order.<br/>
+        </td>
+        <td>true</td>
       </tr></tbody>
 </table>
 

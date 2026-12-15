@@ -374,6 +374,31 @@ spec:
                         - type
                         type: object
                       type: array
+                    exceptions:
+                      description: Exception formats available for this hook. These
+                        do not filter events.
+                      items:
+                        description: |-
+                          ExceptionFormat describes fields that can be used together to define an
+                          exception for a hook. It is metadata and does not itself filter events.
+                        properties:
+                          name:
+                            description: Name identifies this exception format.
+                            minLength: 1
+                            type: string
+                          values:
+                            description: Values lists the fields comprising the exception,
+                              in order.
+                            items:
+                              pattern: ^(arg[0-9]+|cmdArg[0-9]+|binary|parentBinary|filename|k8sNamespace|k8sWorkloadName|k8sContainerName|k8sContainerImageName)$
+                              type: string
+                            minItems: 1
+                            type: array
+                        required:
+                        - name
+                        - values
+                        type: object
+                      type: array
                     ignore:
                       description: Conditions for ignoring this kprobe
                       properties:
@@ -1955,6 +1980,31 @@ spec:
                         - type
                         type: object
                       type: array
+                    exceptions:
+                      description: Exception formats available for this hook. These
+                        do not filter events.
+                      items:
+                        description: |-
+                          ExceptionFormat describes fields that can be used together to define an
+                          exception for a hook. It is metadata and does not itself filter events.
+                        properties:
+                          name:
+                            description: Name identifies this exception format.
+                            minLength: 1
+                            type: string
+                          values:
+                            description: Values lists the fields comprising the exception,
+                              in order.
+                            items:
+                              pattern: ^(arg[0-9]+|cmdArg[0-9]+|binary|parentBinary|filename|k8sNamespace|k8sWorkloadName|k8sContainerName|k8sContainerImageName)$
+                              type: string
+                            minItems: 1
+                            type: array
+                        required:
+                        - name
+                        - values
+                        type: object
+                      type: array
                     ignore:
                       description: Conditions for ignoring this kprobe
                       properties:
@@ -3377,6 +3427,31 @@ spec:
                         required:
                         - index
                         - type
+                        type: object
+                      type: array
+                    exceptions:
+                      description: Exception formats available for this hook. These
+                        do not filter events.
+                      items:
+                        description: |-
+                          ExceptionFormat describes fields that can be used together to define an
+                          exception for a hook. It is metadata and does not itself filter events.
+                        properties:
+                          name:
+                            description: Name identifies this exception format.
+                            minLength: 1
+                            type: string
+                          values:
+                            description: Values lists the fields comprising the exception,
+                              in order.
+                            items:
+                              pattern: ^(arg[0-9]+|cmdArg[0-9]+|binary|parentBinary|filename|k8sNamespace|k8sWorkloadName|k8sContainerName|k8sContainerImageName)$
+                              type: string
+                            minItems: 1
+                            type: array
+                        required:
+                        - name
+                        - values
                         type: object
                       type: array
                     hook:
@@ -5870,6 +5945,31 @@ spec:
                       description: Tracepoint event
                       pattern: ^[a-zA-Z0-9_][a-zA-Z0-9_-]*$
                       type: string
+                    exceptions:
+                      description: Exception formats available for this hook. These
+                        do not filter events.
+                      items:
+                        description: |-
+                          ExceptionFormat describes fields that can be used together to define an
+                          exception for a hook. It is metadata and does not itself filter events.
+                        properties:
+                          name:
+                            description: Name identifies this exception format.
+                            minLength: 1
+                            type: string
+                          values:
+                            description: Values lists the fields comprising the exception,
+                              in order.
+                            items:
+                              pattern: ^(arg[0-9]+|cmdArg[0-9]+|binary|parentBinary|filename|k8sNamespace|k8sWorkloadName|k8sContainerName|k8sContainerImageName)$
+                              type: string
+                            minItems: 1
+                            type: array
+                        required:
+                        - name
+                        - values
+                        type: object
+                      type: array
                     message:
                       description: |-
                         A short message of 256 characters max that will be included
@@ -7260,6 +7360,31 @@ spec:
                         required:
                         - index
                         - type
+                        type: object
+                      type: array
+                    exceptions:
+                      description: Exception formats available for this hook. These
+                        do not filter events.
+                      items:
+                        description: |-
+                          ExceptionFormat describes fields that can be used together to define an
+                          exception for a hook. It is metadata and does not itself filter events.
+                        properties:
+                          name:
+                            description: Name identifies this exception format.
+                            minLength: 1
+                            type: string
+                          values:
+                            description: Values lists the fields comprising the exception,
+                              in order.
+                            items:
+                              pattern: ^(arg[0-9]+|cmdArg[0-9]+|binary|parentBinary|filename|k8sNamespace|k8sWorkloadName|k8sContainerName|k8sContainerImageName)$
+                              type: string
+                            minItems: 1
+                            type: array
+                        required:
+                        - name
+                        - values
                         type: object
                       type: array
                     ignore:
@@ -8669,6 +8794,31 @@ spec:
                     btfPath:
                       description: path for a BTF file for the traced binary
                       type: string
+                    exceptions:
+                      description: Exception formats available for this hook. These
+                        do not filter events.
+                      items:
+                        description: |-
+                          ExceptionFormat describes fields that can be used together to define an
+                          exception for a hook. It is metadata and does not itself filter events.
+                        properties:
+                          name:
+                            description: Name identifies this exception format.
+                            minLength: 1
+                            type: string
+                          values:
+                            description: Values lists the fields comprising the exception,
+                              in order.
+                            items:
+                              pattern: ^(arg[0-9]+|cmdArg[0-9]+|binary|parentBinary|filename|k8sNamespace|k8sWorkloadName|k8sContainerName|k8sContainerImageName)$
+                              type: string
+                            minItems: 1
+                            type: array
+                        required:
+                        - name
+                        - values
+                        type: object
+                      type: array
                     message:
                       description: |-
                         A short message of 256 characters max that will be included

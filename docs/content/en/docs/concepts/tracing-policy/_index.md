@@ -12,6 +12,20 @@ and specifying actions. For more details, see
 [hook points page]({{< ref "/docs/concepts/tracing-policy/hooks" >}}) and the
 [selectors page]({{< ref "/docs/concepts/tracing-policy/selectors" >}}).
 
+Hooks may declare `exceptions` as a list of named formats, each with an ordered
+`values` list. Supported fields are `argN`, `cmdArgN` (where `N` is a
+non-negative integer), `binary`, `parentBinary`, `filename`, `k8sNamespace`,
+`k8sWorkloadName`, `k8sContainerName`, and `k8sContainerImageName`. For example:
+
+```yaml
+exceptions:
+  - name: binary_filename
+    values: [binary, filename]
+```
+
+These declarations are metadata for consumers that construct exceptions; they
+do not themselves suppress events or actions.
+
 For the complete custom resource definition (CRD) refer to
 [Tracing Policy API]({{< ref "/docs/reference/tracing-policy" >}})
 documentation.

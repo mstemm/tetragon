@@ -29,6 +29,18 @@ type KprobeIgnore struct {
 	CallNotFound bool `json:"callNotFound,omitempty"`
 }
 
+// ExceptionFormat describes fields that can be used together to define an
+// exception for a hook. It is metadata and does not itself filter events.
+type ExceptionFormat struct {
+	// Name identifies this exception format.
+	// +kubebuilder:validation:MinLength=1
+	Name string `json:"name"`
+	// Values lists the fields comprising the exception, in order.
+	// +kubebuilder:validation:MinItems=1
+	// +kubebuilder:validation:items:Pattern=`^(arg[0-9]+|cmdArg[0-9]+|binary|parentBinary|filename|k8sNamespace|k8sWorkloadName|k8sContainerName|k8sContainerImageName)$`
+	Values []string `json:"values"`
+}
+
 // +kubebuilder:validation:XValidation:rule="!has(self.return) || (!self.return || has(self.returnArg))",message="ReturnArg not specified with Return=true."
 type KProbeSpec struct {
 	// Name of the function to apply the kprobe spec to.
@@ -64,6 +76,9 @@ type KProbeSpec struct {
 	// +kubebuilder:validation:MaxItems=5
 	// Selectors to apply before producing trace output. Selectors are ORed and short-circuited.
 	Selectors []KProbeSelector `json:"selectors,omitempty"`
+	// Exception formats available for this hook. These do not filter events.
+	// +kubebuilder:validation:Optional
+	Exceptions []ExceptionFormat `json:"exceptions,omitempty"`
 	// +kubebuilder:validation:optional
 	// +kubebuilder:validation:MaxItems=16
 	// Tags to categorize the event, will be include in the event output.
@@ -516,6 +531,9 @@ type TracepointSpec struct {
 	// +kubebuilder:validation:MaxItems=5
 	// Selectors to apply before producing trace output. Selectors are ORed.
 	Selectors []KProbeSelector `json:"selectors,omitempty"`
+	// Exception formats available for this hook. These do not filter events.
+	// +kubebuilder:validation:Optional
+	Exceptions []ExceptionFormat `json:"exceptions,omitempty"`
 	// +kubebuilder:validation:optional
 	// +kubebuilder:validation:MaxItems=16
 	// Tags to categorize the event, will be include in the event output.
@@ -560,6 +578,9 @@ type UProbeSpec struct {
 	// +kubebuilder:validation:MaxItems=5
 	// Selectors to apply before producing trace output. Selectors are ORed.
 	Selectors []KProbeSelector `json:"selectors,omitempty"`
+	// Exception formats available for this hook. These do not filter events.
+	// +kubebuilder:validation:Optional
+	Exceptions []ExceptionFormat `json:"exceptions,omitempty"`
 	// +kubebuilder:validation:Optional
 	// A list of function arguments to include in the trace output.
 	Args []KProbeArg `json:"args,omitempty"`
@@ -615,6 +636,9 @@ type UsdtSpec struct {
 	// +kubebuilder:validation:MaxItems=5
 	// Selectors to apply before producing trace output. Selectors are ORed.
 	Selectors []KProbeSelector `json:"selectors,omitempty"`
+	// Exception formats available for this hook. These do not filter events.
+	// +kubebuilder:validation:Optional
+	Exceptions []ExceptionFormat `json:"exceptions,omitempty"`
 }
 
 type LsmHookSpec struct {
@@ -631,6 +655,9 @@ type LsmHookSpec struct {
 	// +kubebuilder:validation:MaxItems=5
 	// Selectors to apply before producing trace output. Selectors are ORed.
 	Selectors []KProbeSelector `json:"selectors,omitempty"`
+	// Exception formats available for this hook. These do not filter events.
+	// +kubebuilder:validation:Optional
+	Exceptions []ExceptionFormat `json:"exceptions,omitempty"`
 	// +kubebuilder:validation:optional
 	// +kubebuilder:validation:MaxItems=16
 	// Tags to categorize the event, will be include in the event output.
